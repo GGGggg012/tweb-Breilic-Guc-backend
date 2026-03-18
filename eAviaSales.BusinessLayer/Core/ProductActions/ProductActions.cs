@@ -1,0 +1,58 @@
+using AutoMapper;
+using eAviaSales.DataAccess.Context;
+using eAviaSales.Domain.Entities;
+using eAviaSales.Domain.Models;
+
+namespace eAviaSales.BusinessLayer.Core.ProductActions
+{
+    public class ProductActions
+    {
+        private readonly IMapper _mapper;
+        public ProductActions(IMapper mapper) { _mapper = mapper; }
+
+        protected List<ProductDto> GetAllProducts()
+        {
+            using var ctx = new ProductContext();
+            return _mapper.Map<List<ProductDto>>(ctx.Products.ToList());
+        }
+
+        protected ProductDto? GetProductById(int id)
+        {
+            using var ctx = new ProductContext();
+            var p = ctx.Products.FirstOrDefault(x => x.Id == id);
+            return p == null ? null : _mapper.Map<ProductDto>(p);
+        }
+
+        protected ProductDto CreateProduct(ProductDto dto)
+        {
+            using var ctx = new ProductContext();
+            var product = _mapper.Map<ProductData>(dto);
+            ctx.Products.Add(product);
+            ctx.SaveChanges();
+            return _mapper.Map<ProductDto>(product);
+        }
+
+        protected ProductDto? UpdateProduct(int id, ProductDto dto)
+        {
+            using var ctx = new ProductContext();
+            var product = ctx.Products.FirstOrDefault(p => p.Id == id);
+            if (product == null) return null;
+            product.Name = dto.Name;
+            product.Description = dto.Description;
+            product.Price = dto.Price;
+            product.Stock = dto.Stock;
+            ctx.SaveChanges();
+            return _mapper.Map<ProductDto>(product);
+        }
+
+        protected bool DeleteProduct(int id)
+        {
+            using var ctx = new ProductContext();
+            var product = ctx.Products.FirstOrDefault(p => p.Id == id);
+            if (product == null) return false;
+            ctx.Products.Remove(product);
+            ctx.SaveChanges();
+            return true;
+        }
+    }
+}
