@@ -27,11 +27,20 @@ namespace eAviaSales.BusinessLayer.Core.OrderActions
         protected OrderDto CreateOrder(ClaimsPrincipal principal, OrderDto dto)
         {
             var userId = ExtractUserId(principal);
-            using var ctx = new OrderContext();
+
+            using var productCtx = new ProductContext();
+            var product = productCtx.Products.FirstOrDefault(p => p.Id == dto.ProductId)
+                ?? throw new InvalidOperationException("Product not found");
+
+            product.DecreaseStock(dto.Quantity);
+            productCtx.SaveChanges();
+
+            using var orderCtx = new OrderContext();
             var order = _mapper.Map<OrderData>(dto);
             order.UserId = userId;
-            ctx.Orders.Add(order);
-            ctx.SaveChanges();
+            order.CalculateTotal(product.Price);
+            orderCtx.Orders.Add(order);
+            orderCtx.SaveChanges();
             return _mapper.Map<OrderDto>(order);
         }
 
