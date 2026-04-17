@@ -8,6 +8,7 @@ namespace eAviaSales.BusinessLayer.Mapping
     {
         public MappingProfile()
         {
+            // User
             CreateMap<UserData, UserDto>();
             CreateMap<UserRegisterDto, UserData>()
                 .ForMember(dest => dest.PasswordHash, opt => opt.Ignore())
@@ -15,10 +16,13 @@ namespace eAviaSales.BusinessLayer.Mapping
                 .ForMember(dest => dest.Role, opt => opt.MapFrom(_ => "User"))
                 .ForMember(dest => dest.IsActive, opt => opt.MapFrom(_ => true));
 
-            CreateMap<ProductData, ProductDto>();
+            // Product / Ticket
+            CreateMap<ProductData, ProductDto>()
+                .ForMember(dest => dest.InStock, opt => opt.MapFrom(src => src.IsAvailable()));
             CreateMap<ProductDto, ProductData>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
 
+            // Order
             CreateMap<OrderData, OrderDto>();
             CreateMap<OrderDto, OrderData>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
