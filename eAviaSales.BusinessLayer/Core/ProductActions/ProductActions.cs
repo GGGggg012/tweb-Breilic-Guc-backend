@@ -8,7 +8,11 @@ namespace eAviaSales.BusinessLayer.Core.ProductActions
     public class ProductActions
     {
         private readonly IMapper _mapper;
-        public ProductActions(IMapper mapper) { _mapper = mapper; }
+
+        public ProductActions(IMapper mapper)
+        {
+            _mapper = mapper;
+        }
 
         protected List<ProductDto> GetAllProducts()
         {
@@ -37,10 +41,16 @@ namespace eAviaSales.BusinessLayer.Core.ProductActions
             using var ctx = new ProductContext();
             var product = ctx.Products.FirstOrDefault(p => p.Id == id);
             if (product == null) return null;
+
             product.Name = dto.Name;
             product.Description = dto.Description;
             product.Price = dto.Price;
             product.Stock = dto.Stock;
+            product.Airline = dto.Airline;
+            product.Route = dto.Route;
+            product.FlightDate = dto.FlightDate;
+            product.Stops = dto.Stops;
+            product.DurationMin = dto.DurationMin;
             ctx.SaveChanges();
             return _mapper.Map<ProductDto>(product);
         }
