@@ -9,7 +9,11 @@ namespace eAviaSales.BusinessLayer.Core.OrderActions
     public class OrderActions
     {
         private readonly IMapper _mapper;
-        public OrderActions(IMapper mapper) { _mapper = mapper; }
+
+        public OrderActions(IMapper mapper)
+        {
+            _mapper = mapper;
+        }
 
         protected List<OrderDto> GetAllOrders()
         {
@@ -27,7 +31,6 @@ namespace eAviaSales.BusinessLayer.Core.OrderActions
         protected OrderDto CreateOrder(ClaimsPrincipal principal, OrderDto dto)
         {
             var userId = ExtractUserId(principal);
-
             using var productCtx = new ProductContext();
             var product = productCtx.Products.FirstOrDefault(p => p.Id == dto.ProductId)
                 ?? throw new InvalidOperationException("Product not found");
@@ -41,6 +44,7 @@ namespace eAviaSales.BusinessLayer.Core.OrderActions
             order.CalculateTotal(product.Price);
             orderCtx.Orders.Add(order);
             orderCtx.SaveChanges();
+
             return _mapper.Map<OrderDto>(order);
         }
 
@@ -49,6 +53,7 @@ namespace eAviaSales.BusinessLayer.Core.OrderActions
             using var ctx = new OrderContext();
             var order = ctx.Orders.FirstOrDefault(o => o.Id == id);
             if (order == null) return null;
+
             order.Status = status;
             ctx.SaveChanges();
             return _mapper.Map<OrderDto>(order);
