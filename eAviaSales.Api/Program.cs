@@ -93,4 +93,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+using (var scope = app.Services.CreateScope())
+{
+    new UserContext().Database.EnsureCreated();
+    new ProductContext().Database.EnsureCreated();
+    new OrderContext().Database.EnsureCreated();
+}
+
 app.Run();
