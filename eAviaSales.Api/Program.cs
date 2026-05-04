@@ -1,8 +1,8 @@
-using AutoMapper;
+using AutoMapper; // Добавить
 using eAviaSales.Api.Middleware;
 using eAviaSales.BusinessLayer.Functions;
 using eAviaSales.BusinessLayer.Interfaces;
-using eAviaSales.BusinessLayer.Mapping;
+using eAviaSales.BusinessLayer.Mapping; // Добавить
 using eAviaSales.DataAccess;
 using eAviaSales.DataAccess.Context;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -15,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
+// РЕГИСТРАЦИЯ AUTOMAPPER
 builder.Services.AddAutoMapper(cfg => {
     cfg.AddProfile<MappingProfile>();
 }, typeof(Program));
@@ -72,7 +73,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuer = true,
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audience"]
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            RoleClaimType = System.Security.Claims.ClaimTypes.Role
         };
     });
 
